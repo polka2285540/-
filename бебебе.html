@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CineScape | Киноафиша</title>
+    <meta name="description" content="CineScape — современный киносайт с афишей, трейлерами и рецензиями. Лучшие фильмы под любую тему.">
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.2s ease, border-color 0.2s;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        /* ТЁМНАЯ / СВЕТЛАЯ ТЕМА (CSS переменные) */
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --footer-bg: #f1f5f9;
+            --shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+        body.dark {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --card-bg: #1e293b;
+            --border: #334155;
+            --accent: #60a5fa;
+            --accent-hover: #3b82f6;
+            --footer-bg: #020617;
+            --shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* HEADER / НАВИГАЦИЯ */
+        header {
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+            background-color: rgba(var(--bg-primary-rgb, 255,255,255), 0.9);
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .logo {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .nav-links a:hover { color: var(--accent); }
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* Hero */
+        .hero {
+            padding: 4rem 0;
+            background: var(--bg-secondary);
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 650px;
+            margin: 0 auto 2rem;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* Фильмы (каталог) */
+        .films-section {
+            padding: 4rem 0;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 2rem;
+        }
+        .films-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .film-card {
+            background: var(--card-bg);
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: transform 0.2s;
+        }
+        .film-card:hover { transform: translateY(-8px); }
+        .film-poster {
+            height: 320px;
+            background: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+        }
+        .film-info {
+            padding: 1rem;
+        }
+        .film-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .film-year {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        .btn-more {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* Отзывы */
+        .reviews {
+            background: var(--bg-secondary);
+            padding: 4rem 0;
+        }
+        .reviews-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+        .review-card {
+            background: var(--card-bg);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            max-width: 300px;
+            border: 1px solid var(--border);
+        }
+        .review-text {
+            font-style: italic;
+            margin: 1rem 0;
+        }
+
+        /* Форма обратной связи */
+        .contact-form {
+            padding: 4rem 0;
+        }
+        .form-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 2rem;
+            border: 1px solid var(--border);
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.8rem;
+            margin-top: -8px;
+            margin-bottom: 8px;
+        }
+        .btn-submit {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        footer {
+            background: var(--footer-bg);
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--border);
+        }
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; }
+            .hero h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <div class="navbar">
+            <div class="logo">🎬 CineScape</div>
+            <ul class="nav-links">
+                <li><a href="#films">Фильмы</a></li>
+                <li><a href="#reviews">Отзывы</a></li>
+                <li><a href="#contact">Контакты</a></li>
+            </ul>
+            <button class="theme-toggle" id="themeToggle">🌙 Тёмная тема</button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- Герой -->
+    <section class="hero">
+        <div class="container">
+            <h1>Кино, которое вдохновляет</h1>
+            <p>Афиша, трейлеры, рецензии — только лучшие фильмы в одном месте.</p>
+            <a href="#films" class="btn-primary">Смотреть подборку</a>
+        </div>
+    </section>
+
+    <!-- Блок с фильмами (каталог) -->
+    <section id="films" class="films-section">
+        <div class="container">
+            <h2 class="section-title">🎞️ Популярные фильмы</h2>
+            <div id="filmsGrid" class="films-grid"></div>
+            <button id="loadMoreBtn" class="btn-more">Показать ещё +</button>
+        </div>
+    </section>
+
+    <!-- Отзывы -->
+    <section id="reviews" class="reviews">
+        <div class="container">
+            <h2 class="section-title">⭐ Отзывы зрителей</h2>
+            <div class="reviews-grid">
+                <div class="review-card"><i class="fas fa-star" style="color:#fbbf24;"></i><div class="review-text">“Лучший сайт о кино! Удобный поиск и рецензии.”</div><strong>— Анна К.</strong></div>
+                <div class="review-card"><i class="fas fa-star" style="color:#fbbf24;"></i><div class="review-text">“Очень крутой дизайн и тёмная тема — глаз отдыхает.”</div><strong>— Дмитрий В.</strong></div>
+                <div class="review-card"><i class="fas fa-star" style="color:#fbbf24;"></i><div class="review-text">“Кнопка «Показать ещё» работает отлично, фильмы подгружаются.”</div><strong>— Елена М.</strong></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Форма обратной связи -->
+    <section id="contact" class="contact-form">
+        <div class="container">
+            <div class="form-wrapper">
+                <h3 style="margin-bottom: 1rem;">📩 Напишите нам</h3>
+                <form id="feedbackForm">
+                    <input type="text" id="name" placeholder="Ваше имя" required>
+                    <input type="email" id="email" placeholder="Электронная почта" required>
+                    <textarea id="message" rows="4" placeholder="Сообщение..." required></textarea>
+                    <div id="formError" class="error-msg" style="display: none;">Пожалуйста, заполните все поля корректно (email).</div>
+                    <button type="submit" class="btn-submit">Отправить</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p>© 2026 CineScape — ваш гид в мире кино. Все права защищены.</p>
+    <div style="margin-top: 10px;">
+        <i class="fab fa-telegram"></i>   <i class="fab fa-instagram"></i>   <i class="fab fa-twitter"></i>
+    </div>
+</footer>
+
+<script>
+    // ----- 1. БАЗА ДАННЫХ ФИЛЬМОВ (начальные 6 карточек) -----
+    let allFilms = [
+        { id: 1, title: "Дюна: Часть вторая", year: 2024, poster: "🌌", rating: 8.7 },
+        { id: 2, title: "Оппенгеймер", year: 2023, poster: "💥", rating: 8.9 },
+        { id: 3, title: "Барби", year: 2023, poster: "🎀", rating: 7.8 },
+        { id: 4, title: "Джон Уик 4", year: 2023, poster: "🔫", rating: 8.4 },
+        { id: 5, title: "Стражи Галактики 3", year: 2023, poster: "🚀", rating: 8.2 },
+        { id: 6, title: "Наполеон", year: 2023, poster: "🐎", rating: 7.2 },
+        { id: 7, title: "Фуриоса: Безумный Макс", year: 2024, poster: "🔥", rating: 8.1 },
+        { id: 8, title: "Гладиатор 2", year: 2024, poster: "⚔️", rating: 8.0 },
+        { id: 9, title: "Аватар: Путь воды", year: 2022, poster: "💧", rating: 8.5 },
+        { id: 10, title: "Человек-паук: Паутина вселенных", year: 2023, poster: "🕷️", rating: 9.0 },
+        { id: 11, title: "Миссия невыполнима 7", year: 2023, poster: "🎯", rating: 8.3 },
+        { id: 12, title: "Элементарно", year: 2023, poster: "🔥💧", rating: 7.6 }
+    ];
+
+    let visibleCount = 6;      // сколько фильмов показываем
+    const filmsGrid = document.getElementById('filmsGrid');
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+
+    function renderFilms() {
+        const filmsToShow = allFilms.slice(0, visibleCount);
+        filmsGrid.innerHTML = filmsToShow.map(film => `
+            <div class="film-card">
+                <div class="film-poster" style="background: #2d3a4e;">${film.poster}</div>
+                <div class="film-info">
+                    <div class="film-title">${film.title}</div>
+                    <div class="film-year">${film.year} ★ ${film.rating}</div>
+                </div>
+            </div>
+        `).join('');
+        // скрыть кнопку, если показаны все
+        if (visibleCount >= allFilms.length) {
+            loadMoreBtn.style.display = 'none';
+        } else {
+            loadMoreBtn.style.display = 'block';
+        }
+    }
+
+    // Кнопка "Показать ещё" (добавляет +3 карточки)
+    loadMoreBtn.addEventListener('click', () => {
+        visibleCount = Math.min(visibleCount + 3, allFilms.length);
+        renderFilms();
+    });
+
+    // ----- 2. ТЁМНАЯ ТЕМА + localStorage -----
+    const themeToggle = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark');
+        themeToggle.textContent = '☀️ Светлая тема';
+    } else {
+        themeToggle.textContent = '🌙 Тёмная тема';
+    }
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        themeToggle.textContent = isDark ? '☀️ Светлая тема' : '🌙 Тёмная тема';
+    });
+
+    // ----- 3. ФОРМА ОБРАТНОЙ СВЯЗИ (валидация + console.log) -----
+    const form = document.getElementById('feedbackForm');
+    const errorDiv = document.getElementById('formError');
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const message = document.getElementById('message').value.trim();
+
+        // Валидация: имя и сообщение не пустые, email содержит @
+        if (!name || !message || !email || !email.includes('@')) {
+            errorDiv.style.display = 'block';
+            return;
+        }
+        errorDiv.style.display = 'none';
+        // Вывод в консоль
+        console.log('📨 Форма отправлена:', { name, email, message });
+        alert('Спасибо! Ваше сообщение отправлено (проверьте консоль).');
+        form.reset();
+    });
+
+    // Инициализация фильмов
+    renderFilms();
+</script>
+</body>
+</html>
